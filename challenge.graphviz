@@ -1,0 +1,105 @@
+digraph G {
+  graph [fontname = "helvetica"];
+  node [fontname = "helvetica"];
+  edge [fontname = "helvetica"];
+
+  tag [label="Get a 13.57MHz NFC tag with a fixed UID"]
+  tag_read [label="Read the UID of the NFC tag"]
+  before_hotwire [label="Touch the NFC tag to the Hotwire reader"]
+  hotwire [label="Complete the Hotwire with no errors"]
+  after_hotwire [label="Touch the NFC tag to the Hotwire reader"]
+  hotwire_receipt [label="Get the receipt from the Hotwire printer"]
+  telnet_connect [label="Connect to telnet server"]
+  telnet_username [label="Enter telnet username"]
+  telnet_empty_password [label="Enter empty telnet password"]
+  telnet_password_hint [label="Get telnet password hint"]
+  read_3d_braille [label="Read the 3D-printed braille message"]
+  cat_video [label="Capture the complete message transmitted\n by the LEDs in the cat's eyes on video"]
+  cat_opencv [label="Use OpenCV on the video to extract the \nI2C signals"]
+  cat_i2c [label="Interpret the I2C signals to extract the \ntransmitted bytes"]
+  telnet_compute_password [label="Compute the telnet password according to the hint"]
+  telnet_login [label="Login to telnet server"]
+  telnet_response_b64 [label="Base64-decode and save KeePass vault file \nin telnet server response"]
+  posters_photos [label="Find as many posters as you can, and \ntake a photo of the message in braille"]
+  posters_read_braille [label="Read the braille messages from the posters"]
+  posters_password_charset [label="Construct a charset for the password using\n the rules in the braille messages"]
+  posters_password_wordlist [label="Generate a password wordlist based on the charset"]
+  keepass_extract_hash [label="Use keepass2john to extract hash of KeePass vault password"]
+  keepass_crack_password [label="Use john to crack the KeePass vault password hash"]
+  keepass_open_vault [label="Open KeePass vault"]
+  airport_events [label="Get airport events from\n KeePass vault"]
+  ssh_key [label="Get SSH private key file from\n KeePass vault"]
+  airport_timezones [label="Get a list of airport timezones"]
+  airport_events_order [label="Order airport events by UTC time"]
+  wires_plug [label="Plug wires - numbers are the order number, \nletters are first letter of event description"]
+  wires_touch_tag [label="Touch NFC tag to wires reader"]
+  wires_receipt [label="Get receipt from wires printer"]
+  ssh_decrypt_key [label="Decrypt SSH private key"]
+  ssh_login [label="Login to SSH server with \n-N -L<port>:localhost:23"]
+  telnet_localhost_login [label="Login to localhost telnet server"]
+  isbn_api_client [label="Create a ISBN lookup API client"]
+  isbn_api_call [label="Call ISBN lookup API"]
+  telnet_localhost_isbn [label="Respond to ISBN with book title"]
+  wave_token [label="Get the token to make the cat wave"]
+  wave_token_qrcode [label="Create a QR code that encodes the token"]
+  wave_token_show [label="Show the QR code to the camera in the cat's box"]
+  wave [label="The cat waves!"]
+
+  start -> tag;
+  tag -> before_hotwire;
+  tag -> tag_read;
+  before_hotwire -> hotwire;
+  hotwire -> after_hotwire;
+  after_hotwire -> hotwire_receipt;
+  hotwire_receipt -> telnet_connect [label="Telnet server address"];
+  telnet_connect -> telnet_username
+  hotwire_receipt -> telnet_username [label="Telnet username"];
+  telnet_username -> telnet_empty_password
+  telnet_empty_password -> telnet_password_hint
+  telnet_password_hint -> read_3d_braille
+  read_3d_braille -> cat_video
+  cat_video -> cat_opencv
+  cat_opencv -> cat_i2c
+  cat_i2c -> telnet_compute_password [label="catsecret"]
+  hotwire_receipt -> telnet_compute_password [label="Hotwire time"]
+  tag_read -> telnet_compute_password [label="NFC tag UID"]
+  hotwire_receipt -> telnet_login [label="Telnet server address"]
+  hotwire_receipt -> telnet_login [label="Telnet username"]
+  telnet_compute_password -> telnet_login [label="Telnet password"]
+  telnet_login -> telnet_response_b64 [label="Telnet server response"]
+  posters_photos -> posters_read_braille [label="Poster photos"]
+  posters_read_braille -> posters_password_charset [label="Braille messages"]
+  hotwire_receipt -> posters_password_charset [label="Telnet username"];
+  posters_password_charset -> posters_password_wordlist [label="Password charset"]
+  telnet_response_b64 -> keepass_extract_hash [label="KeePass vault"]
+  keepass_extract_hash -> keepass_crack_password [label="KeePass vault hash"]
+  posters_password_wordlist -> keepass_crack_password [label="Password wordlist"]
+  keepass_crack_password -> keepass_open_vault [label="KeePass vault password"]
+  telnet_response_b64 -> keepass_open_vault [label="KeePass vault"]
+
+  keepass_open_vault -> ssh_key
+  keepass_open_vault -> airport_events
+  airport_timezones -> airport_events_order [label="Airport timezones"]
+  airport_events -> airport_events_order [label="Airport events"]
+  airport_events_order -> wires_plug
+  wires_plug -> wires_touch_tag
+  wires_touch_tag -> wires_receipt
+  wires_receipt -> ssh_decrypt_key [label="SSH privte key password"]
+  ssh_key -> ssh_decrypt_key [label="SSH privte key file"]
+  ssh_decrypt_key -> ssh_login [label="SSH private key"]
+  keepass_open_vault -> ssh_login [label="SSH server address"]
+  keepass_open_vault -> ssh_login [label="SSH username"]
+  ssh_login -> telnet_localhost_login [label="SSH port forward"]
+  telnet_localhost_login -> telnet_localhost_isbn
+  telnet_localhost_login -> isbn_api_call [label="ISBN"]
+  isbn_api_client -> isbn_api_call
+  isbn_api_call -> telnet_localhost_isbn [label="Book title"]
+  telnet_localhost_isbn -> wave_token
+  wave_token -> wave_token_qrcode [label="Wave token"]
+  wave_token_qrcode -> wave_token_show [label="QR code"]
+  wave_token_show -> wave
+  wave -> end
+
+  start [shape=Mdiamond];
+  end [shape=Msquare];
+}

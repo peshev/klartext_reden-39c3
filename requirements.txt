@@ -1,0 +1,4 @@
+telnetlib3
+opencv-python
+pytz
+requests
